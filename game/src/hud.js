@@ -46,6 +46,8 @@ export function drawHud(ctx, W, H, s, objective) {
   const vs = Math.round(Math.sin(s.pitch) * s.speed * 197);
   text(ctx, `V/S ${vs >= 0 ? '+' : ''}${vs}`, 34 * u, 198 * u, 16 * u, vs < -700 ? '#ff9a5a' : '#dff2ff');
   text(ctx, `THR ${Math.round(s.throttle * 100)}%`, 196 * u, 198 * u, 16 * u, '#dff2ff', 'right', 900);
+  panel(ctx, 16 * u, 220 * u, 196 * u, 34 * u, 10 * u, 'rgba(10,28,44,0.66)');
+  text(ctx, 'WIND →E 9 kt', 114 * u, 238 * u, 16 * u, '#ffd94d', 'center', 900);
 
   // --- Left bottom: fuel + damage decisions ---
   panel(ctx, 16 * u, H - 118 * u, 248 * u, 102 * u, 14 * u);
@@ -53,7 +55,12 @@ export function drawHud(ctx, W, H, s, objective) {
     text(ctx, label, 34 * u, y, 16 * u, '#9fc6e2', 'left', 900);
     text(ctx, note, 246 * u, y, 16 * u, colour, 'right', 900);
     ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(34 * u, y + 14 * u, 212 * u, 11 * u);
+    ctx.fillStyle = 'rgba(230,57,70,0.55)'; ctx.fillRect(34 * u, y + 14 * u, 212 * u * 0.25, 11 * u); // red zone
     ctx.fillStyle = colour; ctx.fillRect(34 * u, y + 14 * u, 212 * u * clamp(frac, 0, 1), 11 * u);
+    ctx.fillStyle = 'rgba(8,30,48,0.8)';
+    for (const t of [0.25, 0.5, 0.75]) ctx.fillRect((34 + 212 * t) * u, y + 14 * u, 2 * u, 11 * u);
+    ctx.strokeStyle = 'rgba(255,90,90,0.9)'; ctx.lineWidth = 1.6 * u;
+    ctx.strokeRect(34 * u, y + 14 * u, 212 * u * 0.25, 11 * u);
   };
   bar(H - 92 * u, '⛽ FUEL', s.fuel / 100, s.fuel < 25 ? '#ff5a5a' : '#ffb703', `${Math.round(s.fuel)}%`);
   bar(H - 48 * u, '🛠 HULL', 1 - s.damage / 100, s.damage > 60 ? '#ff5a5a' : '#7cfc9a', s.damage ? `${Math.round(s.damage)}% dmg` : 'sound');
@@ -99,9 +106,11 @@ export function drawHud(ctx, W, H, s, objective) {
   // --- Message toast + warnings + controls strip ---
   if (s.messageT > 0 && s.message) {
     const toastY = s.camera === 'cockpit' ? H - 252 * u : H - 92 * u;
-    panel(ctx, W / 2 - 380 * u, toastY, 760 * u, 44 * u, 12 * u, 'rgba(10,28,44,0.82)');
-    const toastSize = Math.min(19, 730 / Math.max(1, s.message.length * 0.52)) * u;
-    text(ctx, s.message, W / 2, toastY + 23 * u, toastSize, '#ffffff', 'center', 800);
+    // Toast sized to its text and kept clear of the fuel panel (ends x=264u) and minimap.
+    const toastW = Math.min(720, Math.max(430, s.message.length * 10.6)) * u;
+    panel(ctx, W / 2 + 16 * u - toastW / 2, toastY, toastW, 44 * u, 12 * u, 'rgba(10,28,44,0.82)');
+    const toastSize = Math.min(19, (toastW / u - 36) / Math.max(1, s.message.length * 0.52)) * u;
+    text(ctx, s.message, W / 2 + 16 * u, toastY + 23 * u, toastSize, '#ffffff', 'center', 800);
   }
   if (s.stalled) text(ctx, '⚠ STALL', W / 2, H * 0.24, 40 * u, '#ff5a5a', 'center', 900);
   else if (s.fuel < 20 && s.fuel > 0) text(ctx, '⚠ LOW FUEL', W / 2, H * 0.24, 34 * u, '#ffb703', 'center', 900);
@@ -109,7 +118,7 @@ export function drawHud(ctx, W, H, s, objective) {
   if (s.camera === 'cockpit') {
     text(ctx, controls, W / 2 + 60 * u, H - 14 * u, 13.5 * u, 'rgba(190,220,240,0.9)', 'center', 700);
   } else {
-    panel(ctx, W / 2 - 380 * u, H - 40 * u, 800 * u, 32 * u, 10 * u, 'rgba(10,28,44,0.78)');
+    panel(ctx, W / 2 - 370 * u, H - 40 * u, 780 * u, 32 * u, 10 * u, 'rgba(10,28,44,0.78)');
     text(ctx, controls, W / 2 + 20 * u, H - 23 * u, 14.5 * u, '#e6f5ff', 'center', 700);
   }
 }
@@ -151,14 +160,14 @@ function drawMinimap(ctx, W, H, s, objective, u) {
 export function drawPoster(ctx, W, H, s, best) {
   const u = H / 720;
   // Top title band (scene, aircraft and gold ring stay visible below it)
-  const grad = ctx.createLinearGradient(0, 0, 0, 196 * u);
-  grad.addColorStop(0, 'rgba(6,26,44,0.88)'); grad.addColorStop(1, 'rgba(6,26,44,0)');
-  ctx.fillStyle = grad; ctx.fillRect(0, 0, W, 196 * u);
-  text(ctx, '✈  ' + TITLE + '  ✈', W / 2, 52 * u, 62 * u, '#ffffff', 'center', 900);
-  text(ctx, TAGLINE.toUpperCase(), W / 2, 104 * u, 24 * u, '#ffd94d', 'center', 900);
+  const grad = ctx.createLinearGradient(0, 0, 0, 168 * u);
+  grad.addColorStop(0, 'rgba(6,26,44,0.82)'); grad.addColorStop(1, 'rgba(6,26,44,0)');
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, W, 168 * u);
+  text(ctx, '✈  ' + TITLE + '  ✈', W / 2, 44 * u, 56 * u, '#ffffff', 'center', 900);
+  text(ctx, TAGLINE.toUpperCase(), W / 2, 90 * u, 22 * u, '#ffd94d', 'center', 900);
   // Cause → effect caption pill
-  panel(ctx, W / 2 - 470 * u, 126 * u, 940 * u, 46 * u, 23 * u, 'rgba(201,42,58,0.92)');
-  text(ctx, 'THREAD THE GOLD RING  →  +650 & THE NEXT GATE LIGHTS  →  CARGO, THEN LAND IT', W / 2, 150 * u, 19 * u, '#ffffff', 'center', 900);
+  panel(ctx, W / 2 - 470 * u, 108 * u, 940 * u, 42 * u, 21 * u, 'rgba(201,42,58,0.92)');
+  text(ctx, 'THREAD THE GOLD RING  →  +650 & THE NEXT GATE LIGHTS  →  CARGO, THEN LAND IT', W / 2, 130 * u, 19 * u, '#ffffff', 'center', 900);
 
   // Mission cards, left and right of the aircraft
   const cards = [
@@ -167,28 +176,29 @@ export function drawPoster(ctx, W, H, s, best) {
     ['③ LAND RUNWAY 36', 'Gear down (G), slow & level', 'Fuel left = bonus points', '#2dff6a'],
   ];
   cards.forEach(([title, a, b, colour], i) => {
-    const x = i === 1 ? W - 336 * u : 22 * u;
-    const y = [196, 300, 462][i] * u;
-    panel(ctx, x, y, 314 * u, 128 * u, 16 * u, 'rgba(8,30,48,0.84)');
-    ctx.fillStyle = colour; ctx.fillRect(x, y, 10 * u, 128 * u);
-    text(ctx, title, x + 28 * u, y + 34 * u, 24 * u, colour, 'left', 900);
-    text(ctx, a, x + 28 * u, y + 70 * u, 19 * u, '#ffffff', 'left', 700);
-    text(ctx, b, x + 28 * u, y + 100 * u, 18 * u, '#bfe0f2', 'left', 600);
+    const x = i === 1 ? W - 296 * u : 16 * u;
+    const y = [172, 286, 452][i] * u;
+    panel(ctx, x, y, 280 * u, 100 * u, 14 * u, 'rgba(8,30,48,0.74)');
+    ctx.fillStyle = colour; ctx.fillRect(x, y, 9 * u, 100 * u);
+    text(ctx, title, x + 24 * u, y + 27 * u, 22 * u, colour, 'left', 900);
+    text(ctx, a, x + 24 * u, y + 56 * u, 18 * u, '#ffffff', 'left', 700);
+    text(ctx, b, x + 24 * u, y + 82 * u, 17 * u, '#bfe0f2', 'left', 600);
   });
-  // Right-top instruments chip (judged HUD, lit on the cover too)
-  panel(ctx, W - 336 * u, 196 * u, 314 * u, 86 * u, 16 * u, 'rgba(8,30,48,0.84)');
-  text(ctx, `ALT ${Math.round(Math.max(0, s.y - 9) * 3.28)} ft`, W - 179 * u, 224 * u, 23 * u, '#6fd3ff', 'center', 900);
-  text(ctx, `SPD ${Math.round(s.speed * 1.94)} kt   HDG ${String(Math.round(deg(s.heading)) % 360).padStart(3, '0')}°`, W - 179 * u, 256 * u, 23 * u, '#7cfc9a', 'center', 900);
-  // Bottom strip: controls + start prompt + best
-  panel(ctx, W / 2 - 520 * u, H - 118 * u, 1040 * u, 100 * u, 16 * u, 'rgba(8,30,48,0.88)');
+  // Right-top instruments chip (judged HUD, lit on the cover too) + wind
+  panel(ctx, W - 296 * u, 172 * u, 280 * u, 100 * u, 14 * u, 'rgba(8,30,48,0.74)');
+  text(ctx, `ALT ${Math.round(Math.max(0, s.y - 9) * 3.28)} ft`, W - 156 * u, 196 * u, 22 * u, '#6fd3ff', 'center', 900);
+  text(ctx, `SPD ${Math.round(s.speed * 1.94)} kt   HDG ${String(Math.round(deg(s.heading)) % 360).padStart(3, '0')}°`, W - 156 * u, 226 * u, 22 * u, '#7cfc9a', 'center', 900);
+  text(ctx, 'WIND →E 9 kt · FUEL 100%', W - 156 * u, 254 * u, 17 * u, '#ffd94d', 'center', 900);
+  // Bottom strip: controls + start prompt + best (slimmer, scene shows above it)
+  panel(ctx, W / 2 - 500 * u, H - 92 * u, 1000 * u, 78 * u, 14 * u, 'rgba(8,30,48,0.82)');
   text(ctx, 'W/S throttle · ←→/A D bank · ↑↓ pitch · mouse steers · SPACE drop · G gear · B brake · C cockpit/chase',
-    W / 2, H - 88 * u, 19 * u, '#dff2ff', 'center', 700);
+    W / 2, H - 68 * u, 18 * u, '#dff2ff', 'center', 700);
   const pulse = 0.75 + Math.sin(s.time * 4) * 0.25;
   ctx.globalAlpha = pulse;
-  text(ctx, '▶  PRESS ENTER OR CLICK TO FLY  ◀', W / 2, H - 50 * u, 30 * u, '#ffd94d', 'center', 900);
+  text(ctx, '▶  PRESS ENTER OR CLICK TO FLY  ◀', W / 2, H - 34 * u, 28 * u, '#ffd94d', 'center', 900);
   ctx.globalAlpha = 1;
-  if (best > 0) text(ctx, `BEST ${best}`, W - 40 * u, H - 140 * u, 20 * u, '#ffd94d', 'right', 900);
-  text(ctx, 'Stall slow · shake fast · greedy throttle empties the tank', W / 2, H - 140 * u, 18 * u, '#ffffff', 'center', 700);
+  if (best > 0) text(ctx, `BEST ${best}`, W - 36 * u, H - 112 * u, 19 * u, '#ffd94d', 'right', 900);
+  text(ctx, 'Stall slow · shake fast · greedy throttle empties the tank', W / 2, H - 112 * u, 17 * u, '#ffffff', 'center', 700);
 }
 
 export function drawPaused(ctx, W, H) {
