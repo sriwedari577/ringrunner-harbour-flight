@@ -75,39 +75,56 @@ export function buildLandmarks(seed) {
   // plus a village on the cargo island. Deterministic jitter from the same seeded RNG.
   const town = (cx, cz, cols, rows, dx, dz) => {
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      if (rand() < 0.18) continue;
-      const x = cx + (c - (cols - 1) / 2) * dx + (rand() - 0.5) * 26;
-      const z = cz + (r - (rows - 1) / 2) * dz + (rand() - 0.5) * 26;
+      if (rand() < 0.10) continue;
+      const x = cx + (c - (cols - 1) / 2) * dx + (rand() - 0.5) * 22;
+      const z = cz + (r - (rows - 1) / 2) * dz + (rand() - 0.5) * 22;
       const h = terrainHeight(x, z);
-      if (h < 3.5) continue;
-      items.push({ kind: 'house', x, z, y: h, s: 1.05 + rand() * 0.55, hue: rand() });
+      if (h < 3.0) continue;
+      items.push({ kind: 'house', x, z, y: h, s: 1.25 + rand() * 0.75, hue: rand() });
     }
   };
-  town(330, 715, 6, 3, 74, 62);      // north harbour town, below ring 1
-  town(600, 600, 4, 2, 72, 64);      // east-bay shore houses
-  town(395, -760, 6, 3, 76, 68);     // south harbour town, beside final approach
-  town(1170, -580, 4, 2, 74, 66);    // cargo-island village
-  // Piers reaching into the water + a harbour crane: the "harbour" silhouette.
-  for (const [x, z, a] of [[300, 940, 0], [260, 860, 0.3], [700, 560, 1.35], [640, 640, 1.1], [420, -1020, 3.14]]) {
-    items.push({ kind: 'pier', x, z, y: 1.5, s: 1, hue: a });
+  town(345, 720, 7, 4, 62, 54);      // north harbour town, below ring 1 — dense foreground
+  town(575, 585, 5, 3, 62, 56);      // east-bay shore houses
+  town(400, -770, 7, 4, 64, 58);     // south harbour town, beside final approach
+  town(1170, -585, 5, 3, 64, 58);    // cargo-island village
+  town(1505, -545, 4, 2, 64, 58);    // east of the cargo target
+  // Harbour foreground that reads at a glance: quay piers with containers, portal
+  // cranes, gabled warehouses and a church steeple over the north town.
+  for (const [x, z, a] of [[300, 940, 0], [255, 875, 0.3], [700, 560, 1.35], [640, 640, 1.1], [420, -1020, 3.14], [345, 955, 0.12]]) {
+    items.push({ kind: 'pier', x, z, y: 1.5, s: 1.35, hue: a });
   }
-  items.push({ kind: 'lighthouse', x: -620, z: -780, y: terrainHeight(-620, -780), s: 1, hue: 0 });
-  items.push({ kind: 'lighthouse', x: 720, z: 980, y: terrainHeight(720, 980), s: 0.92, hue: 0.5 });
+  for (const [x, z, s] of [[315, 905, 1.25], [445, 885, 1.05], [655, 655, 1.0], [445, -985, 1.1]]) {
+    items.push({ kind: 'crane', x, z, y: Math.max(2, terrainHeight(x, z)), s, hue: rand() });
+  }
+  for (const [x, z, s] of [[365, 805, 1.3], [495, 835, 1.1], [245, 765, 1.0], [430, -880, 1.15], [1205, -500, 1.05]]) {
+    items.push({ kind: 'warehouse', x, z, y: Math.max(2, terrainHeight(x, z)), s, hue: rand() });
+  }
+  items.push({ kind: 'church', x: 390, z: 690, y: terrainHeight(390, 690), s: 1.35, hue: 0.4 });
+  items.push({ kind: 'church', x: 430, z: -745, y: terrainHeight(430, -745), s: 1.15, hue: 0.7 });
+  items.push({ kind: 'lighthouse', x: -620, z: -780, y: terrainHeight(-620, -780), s: 1.35, hue: 0 });
+  items.push({ kind: 'lighthouse', x: 640, z: 1020, y: terrainHeight(640, 1020), s: 1.55, hue: 0.5 }); // NE headland, clear of the cover card
+  items.push({ kind: 'lighthouse', x: 288, z: 962, y: 2.5, s: 0.95, hue: 0.2 }); // harbour-mouth light
   items.push({ kind: 'windmill', x: -880, z: 1150, y: terrainHeight(-880, 1150), s: 1, hue: 0.2 });
   items.push({ kind: 'windmill', x: 980, z: 2050, y: terrainHeight(980, 2050), s: 1, hue: 0.6 });
   items.push({ kind: 'windmill', x: -520, z: -350, y: terrainHeight(-520, -350), s: 0.9, hue: 0.4 });
-  items.push({ kind: 'tower', x: 235, z: 345, y: terrainHeight(235, 345), s: 1, hue: 0 });
-  items.push({ kind: 'hangar', x: 150, z: -180, y: terrainHeight(150, -180), s: 1, hue: 0.2 });
-  items.push({ kind: 'hangar', x: 165, z: -300, y: terrainHeight(165, -300), s: 0.85, hue: 0.7 });
+  items.push({ kind: 'tower', x: 265, z: -260, y: terrainHeight(265, -260), s: 1.5, hue: 0 }); // east of the hangars, visible on final
+  items.push({ kind: 'hangar', x: 165, z: -185, y: terrainHeight(165, -185), s: 1.12, hue: 0.2 });
+  items.push({ kind: 'hangar', x: 185, z: -320, y: terrainHeight(185, -320), s: 0.98, hue: 0.7 });
+  items.push({ kind: 'hangar', x: 195, z: -445, y: terrainHeight(195, -445), s: 0.88, hue: 0.45 });
   // Wind socks: the wind that drifts the cargo, visible at runway and target.
-  items.push({ kind: 'windsock', x: 62, z: -400, y: terrainHeight(62, -400), s: 1, hue: 0 });
-  items.push({ kind: 'windsock', x: CARGO_TARGET.x - 120, z: CARGO_TARGET.z + 70, y: terrainHeight(CARGO_TARGET.x - 120, CARGO_TARGET.z + 70), s: 1, hue: 0 });
+  items.push({ kind: 'windsock', x: 66, z: -395, y: terrainHeight(66, -395), s: 1.15, hue: 0 });
+  items.push({ kind: 'windsock', x: CARGO_TARGET.x - 112, z: CARGO_TARGET.z + 58, y: terrainHeight(CARGO_TARGET.x - 112, CARGO_TARGET.z + 58), s: 1.3, hue: 0 });
   // Boats: anchored fleets in the bays the shots look over, plus scattered sea traffic.
   // Every anchored position verified in open water (terrainHeight < -4): the previous
   // list put 7 of 12 boats on dry land, sailboats standing on hillsides in the shots.
   for (const [x, z] of [[-60, 1020], [140, 1180], [40, 980], [880, 520], [940, 300], [860, 120],
-    [780, 540], [1320, 2480], [1400, 2640], [1480, 2720], [1500, 300], [1300, -1500]]) {
-    items.push({ kind: 'boat', x, z, y: 0, s: 1.05 + rand() * 0.5, hue: rand() });
+    [780, 540], [1320, 2480], [1400, 2640], [1480, 2720], [1500, 300], [760, 620], [1050, 180], [120, 1350], [1480, 2200], [1520, 2560]]) {
+    items.push({ kind: 'boat', x, z, y: 0, s: 1.35 + rand() * 0.6, hue: rand() });
+  }
+  // Big container ships with wakes: harbour inlet, east bay fleet, south sea lane.
+  // All positions verified in open water (terrainHeight < -4).
+  for (const [x, z, s] of [[55, 1130, 1.7], [835, 465, 1.6], [960, 265, 1.35], [720, 690, 1.25], [-40, 1280, 1.3], [1450, 2350, 1.45], [1600, 2400, 1.2]]) {
+    items.push({ kind: 'ship', x, z, y: 0, s, hue: rand() });
   }
   for (let i = 0, placed = 0; i < 260 && placed < 22; i++) {
     const x = (rand() - 0.5) * 7200, z = (rand() - 0.5) * 7200;
@@ -127,15 +144,16 @@ export function buildClouds(seed) {
   return clouds;
 }
 
-/** Terrain cell colour by height: deep/shallow sea, sand, patchwork fields, forest, rock, snow. */
+/** Golden-hour terrain colour by height: teal sea, warm sand, olive/gold fields,
+ *  deep forest, warm rock, sunlit snow. */
 export function terrainColour(h, ix, iz) {
   const v = cellHash(ix, iz);
-  if (h < -4) return v < 0.14 ? '#18779f' : (v < 0.55 ? '#17749e' : '#16719a');
-  if (h < 0.5) return v < 0.5 ? '#2b9db8' : '#35a8c2';           // shallow turquoise fringe
-  if (h < 3.5) return v < 0.5 ? '#ecd9a0' : '#e2cd8e';           // sand
-  if (h < 26) return ['#7cb350', '#97c24e', '#c9bd5e', '#6aa844', '#a8c256', '#8a9a4a'][Math.floor(v * 6)]; // fields incl. wheat
-  if (h < 62) return v < 0.5 ? '#4e8f3e' : '#578f42';
-  if (h < 118) return v < 0.5 ? '#356e3e' : '#3f7a44';
-  if (h < 168) return v < 0.5 ? '#7d7a72' : '#8a8578';
-  return '#f2f4f6';
+  if (h < -4) return v < 0.14 ? '#136a8c' : (v < 0.55 ? '#116484' : '#0f5f80');
+  if (h < 0.5) return v < 0.5 ? '#25a3b4' : '#31b3bc';           // shallow turquoise fringe
+  if (h < 3.5) return v < 0.5 ? '#f2dd9e' : '#e8cf8a';           // warm sand
+  if (h < 26) return ['#86b04a', '#a9bf4c', '#d9bc55', '#74a542', '#bcc65a', '#97a24a'][Math.floor(v * 6)]; // fields incl. wheat
+  if (h < 62) return v < 0.5 ? '#558f3c' : '#5f9440';
+  if (h < 118) return v < 0.5 ? '#33683c' : '#3c7542';
+  if (h < 168) return v < 0.5 ? '#8a7a68' : '#97856e';
+  return '#fdf3e2';
 }
