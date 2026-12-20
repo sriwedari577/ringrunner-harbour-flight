@@ -1,6 +1,7 @@
 // Screenshot scenes (?shot=cover|rings|cargo|landing): each poses the real flight state at a
-// mission beat — poster cover over the harbour, banking down the ring course with the coast
-// and fleet below, cockpit cargo run close over the target, final approach to runway 36.
+// mission beat — low banking chase over the harbour water toward a big foreground ring,
+// the burst moment just after threading ring 3 centre, chase view of the falling crate
+// over its target, and short final with runway 36 filling the foreground.
 import { PHASE_CARGO, PHASE_LANDING, PHASE_RINGS } from './config.js';
 import { SCREEN_PLAY, SCREEN_TITLE } from './render.js';
 
@@ -10,33 +11,35 @@ export function stageShot(name, flight) {
   flight.reset();
   const s = flight.state;
   if (name === 'rings') {
-    // Down the coast toward ring 3: island shore diagonal below-left, open sea
-    // and the NE fleet right (clear of the minimap), ring 4 visible down-course.
+    // Just threaded ring 3 CENTRE (+650): the spent ring bursts huge around the
+    // frame edges behind the aircraft, ring 4 lit ahead down the coast, sea and
+    // fleet to the right, island shore diagonal below-left.
     pose(s, {
-      x: 760, y: 290, z: 1980, heading: 0.55, pitch: 0.05, bank: 0.34,
-      speed: 71, throttle: 0.72, fuel: 81, damage: 14, phase: PHASE_RINGS, ring: 2, ringsHit: 2,
-      score: 1180, time: 96, camera: 'chase', gear: false,
-      message: 'Clean! Ring 2/8, +590 — next gate lit gold',
+      x: 1172, y: 315, z: 2523, heading: 0.02, pitch: 0.05, bank: -0.44,
+      speed: 71, throttle: 0.72, fuel: 79, damage: 14, phase: PHASE_RINGS, ring: 3, ringsHit: 3,
+      score: 1830, time: 112, camera: 'chase', gear: false,
+      message: 'CENTRE! Ring 3/8, +650 — next gate lit gold',
     });
     return { screen: SCREEN_PLAY, best: 0 };
   }
   if (name === 'cargo') {
-    // Close over the target: crate and parachute large centre-frame, flagged
-    // bullseye filling the foreground, windsock streaming east beside it.
+    // Chase view: aircraft upper-left, parachute crate falling centre-frame onto
+    // the flagged target with its ground shadow, village and sea beyond.
     pose(s, {
-      x: 1060, y: 98, z: -345, heading: 1.54, pitch: -0.05, bank: -0.12,
+      x: 1020, y: 150, z: -360, heading: 1.52, pitch: -0.05, bank: -0.12,
       speed: 56, throttle: 0.5, fuel: 57, damage: 18, phase: PHASE_CARGO, ring: 8, ringsHit: 8,
-      score: 4620, time: 284, camera: 'cockpit', gear: false, cargoReady: false,
-      crate: { x: 1215, y: 72, z: -348, vx: 30, vy: -9, vz: 1, landed: false },
+      score: 4620, time: 284, camera: 'chase', gear: false, cargoReady: false,
+      crate: { x: 1240, y: 82, z: -352, vx: 30, vy: -9, vz: 1, landed: false },
       message: 'Cargo away! Wind pushes it east — watch it fall',
     });
     return { screen: SCREEN_PLAY, best: 0 };
   }
   if (name === 'landing') {
-    // Short final: runway perspective long in frame, hangars/tower right,
-    // damage smoke trailing, fuel in the red zone.
+    // Short final, low: runway perspective fills the foreground, the 36 numerals
+    // whole and clear of the (smaller, offset) aircraft, hangars/tower/windsock
+    // large on the right, damage smoke trailing, fuel in the red zone.
     pose(s, {
-      x: 14, y: 54, z: -735, heading: -0.02, pitch: -0.04, bank: -0.05,
+      x: 8, y: 38, z: -545, heading: -0.02, pitch: -0.04, bank: -0.05,
       speed: 42, throttle: 0.34, fuel: 24, damage: 42, phase: PHASE_LANDING, ring: 8, ringsHit: 8,
       score: 5980, time: 402, camera: 'chase', gear: true, cargoReady: false, cargoDist: 38, cargoScore: 1210,
       crate: { x: 1382, y: 16, z: -338, vx: 0, vy: 0, vz: 0, landed: true },
@@ -44,10 +47,11 @@ export function stageShot(name, flight) {
     });
     return { screen: SCREEN_PLAY, best: 0 };
   }
-  // Cover: poster title over the harbour approach to ring 1 — dense town, cranes,
-  // warehouses, container ship and harbour light in the foreground, ring ahead.
+  // Cover: low chase over the harbour water, banking left toward the big gold
+  // ring framing the upper-left foreground; ship and sailboats under it, cranes,
+  // pier, warehouses and both lighthouses layered to the right in sunset haze.
   pose(s, {
-    x: -140, y: 168, z: 470, heading: 0.48, pitch: 0.02, bank: 0.14,
+    x: -135, y: 100, z: 835, heading: 0.72, pitch: 0.16, bank: -0.38,
     speed: 64, throttle: 0.66, fuel: 100, damage: 0, phase: PHASE_RINGS, ring: 0, ringsHit: 0,
     score: 0, time: 1.2, camera: 'chase', gear: false,
   });

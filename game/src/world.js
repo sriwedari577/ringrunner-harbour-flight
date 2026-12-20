@@ -76,11 +76,11 @@ export function buildLandmarks(seed) {
   const town = (cx, cz, cols, rows, dx, dz) => {
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
       if (rand() < 0.10) continue;
-      const x = cx + (c - (cols - 1) / 2) * dx + (rand() - 0.5) * 22;
-      const z = cz + (r - (rows - 1) / 2) * dz + (rand() - 0.5) * 22;
+      const x = cx + (c - (cols - 1) / 2) * dx + (rand() - 0.5) * 34;
+      const z = cz + (r - (rows - 1) / 2) * dz + (rand() - 0.5) * 30;
       const h = terrainHeight(x, z);
       if (h < 3.0) continue;
-      items.push({ kind: 'house', x, z, y: h, s: 1.25 + rand() * 0.75, hue: rand() });
+      items.push({ kind: 'house', x, z, y: h, s: 1.05 + rand() * 1.0, hue: rand() });
     }
   };
   town(345, 720, 7, 4, 62, 54);      // north harbour town, below ring 1 — dense foreground
@@ -107,7 +107,7 @@ export function buildLandmarks(seed) {
   items.push({ kind: 'windmill', x: -880, z: 1150, y: terrainHeight(-880, 1150), s: 1, hue: 0.2 });
   items.push({ kind: 'windmill', x: 980, z: 2050, y: terrainHeight(980, 2050), s: 1, hue: 0.6 });
   items.push({ kind: 'windmill', x: -520, z: -350, y: terrainHeight(-520, -350), s: 0.9, hue: 0.4 });
-  items.push({ kind: 'tower', x: 265, z: -260, y: terrainHeight(265, -260), s: 1.5, hue: 0 }); // east of the hangars, visible on final
+  items.push({ kind: 'tower', x: 300, z: -140, y: terrainHeight(300, -140), s: 1.3, hue: 0 }); // east of the hangars, clear of the HUD on final
   items.push({ kind: 'hangar', x: 165, z: -185, y: terrainHeight(165, -185), s: 1.12, hue: 0.2 });
   items.push({ kind: 'hangar', x: 185, z: -320, y: terrainHeight(185, -320), s: 0.98, hue: 0.7 });
   items.push({ kind: 'hangar', x: 195, z: -445, y: terrainHeight(195, -445), s: 0.88, hue: 0.45 });
@@ -118,12 +118,12 @@ export function buildLandmarks(seed) {
   // Every anchored position verified in open water (terrainHeight < -4): the previous
   // list put 7 of 12 boats on dry land, sailboats standing on hillsides in the shots.
   for (const [x, z] of [[-60, 1020], [140, 1180], [40, 980], [880, 520], [940, 300], [860, 120],
-    [780, 540], [1320, 2480], [1400, 2640], [1480, 2720], [1500, 300], [760, 620], [1050, 180], [120, 1350], [1480, 2200], [1520, 2560]]) {
+    [780, 540], [1320, 2480], [1400, 2640], [1480, 2720], [1500, 300], [760, 620], [1050, 180], [120, 1350], [1480, 2200], [1520, 2560], [1150, 3450], [1350, 3050]]) {
     items.push({ kind: 'boat', x, z, y: 0, s: 1.35 + rand() * 0.6, hue: rand() });
   }
   // Big container ships with wakes: harbour inlet, east bay fleet, south sea lane.
   // All positions verified in open water (terrainHeight < -4).
-  for (const [x, z, s] of [[55, 1130, 1.7], [835, 465, 1.6], [960, 265, 1.35], [720, 690, 1.25], [-40, 1280, 1.3], [1450, 2350, 1.45], [1600, 2400, 1.2]]) {
+  for (const [x, z, s] of [[55, 1130, 1.7], [835, 465, 1.6], [960, 265, 1.35], [720, 690, 1.25], [-40, 1280, 1.3], [1450, 2350, 1.45], [1600, 2400, 1.2], [1550, 3200, 1.35]]) {
     items.push({ kind: 'ship', x, z, y: 0, s, hue: rand() });
   }
   for (let i = 0, placed = 0; i < 260 && placed < 22; i++) {
@@ -139,7 +139,7 @@ export function buildClouds(seed) {
   const clouds = [];
   for (let i = 0; i < 46; i++) clouds.push({
     x: (rand() - 0.5) * 9000, z: (rand() - 0.5) * 9000,
-    y: 440 + rand() * 320, s: 130 + rand() * 240, drift: 2 + rand() * 3,
+    y: 470 + rand() * 340, s: 115 + rand() * 215, drift: 2 + rand() * 3,
   });
   return clouds;
 }
@@ -149,9 +149,9 @@ export function buildClouds(seed) {
 export function terrainColour(h, ix, iz) {
   const v = cellHash(ix, iz);
   if (h < -4) return v < 0.14 ? '#136a8c' : (v < 0.55 ? '#116484' : '#0f5f80');
-  if (h < 0.5) return v < 0.5 ? '#25a3b4' : '#31b3bc';           // shallow turquoise fringe
+  if (h < 0.5) return v < 0.5 ? '#2b8fa3' : '#3599a8';           // shallow turquoise fringe, muted
   if (h < 3.5) return v < 0.5 ? '#f2dd9e' : '#e8cf8a';           // warm sand
-  if (h < 26) return ['#86b04a', '#a9bf4c', '#d9bc55', '#74a542', '#bcc65a', '#97a24a'][Math.floor(v * 6)]; // fields incl. wheat
+  if (h < 26) return ['#7fae4e', '#93b455', '#c9b45e', '#6f9f48', '#a8b45c', '#8ba052'][Math.floor(v * 6)]; // fields incl. wheat, muted
   if (h < 62) return v < 0.5 ? '#558f3c' : '#5f9440';
   if (h < 118) return v < 0.5 ? '#33683c' : '#3c7542';
   if (h < 168) return v < 0.5 ? '#8a7a68' : '#97856e';

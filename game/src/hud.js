@@ -19,13 +19,13 @@ export function drawHud(ctx, W, H, s, objective) {
   const u = H / 720;
   // --- Top centre: mission banner + objective distance ---
   const dist = Math.round(Math.hypot(objective.x - s.x, objective.z - s.z));
-  panel(ctx, W / 2 - 272 * u, 12 * u, 544 * u, 58 * u, 14 * u, 'rgba(10,28,44,0.88)');
-  text(ctx, PHASE_NAMES[s.phase], W / 2, 33 * u, 24 * u, '#ffd94d', 'center', 900);
-  const sub = s.phase === PHASE_RINGS ? `Ring ${s.ringsHit + 1} of 8 · ${dist} m ahead · centre = +650`
+  panel(ctx, W / 2 - 258 * u, 10 * u, 516 * u, 54 * u, 14 * u, 'rgba(10,28,44,0.88)');
+  text(ctx, PHASE_NAMES[s.phase], W / 2, 30 * u, 23 * u, '#ffd94d', 'center', 900);
+  const sub = s.phase === PHASE_RINGS ? `Ring ${s.ringsHit + 1} of 8 · ${dist} m · centre = +650`
     : s.phase === PHASE_CARGO ? `Target ${dist} m · wind → east · SPACE drops the crate`
     : s.phase === PHASE_LANDING ? `Runway 36 · ${dist} m · gear ${s.gear ? 'DOWN ✓' : 'UP — press G'} · land slow & level`
     : s.verdict;
-  text(ctx, sub, W / 2, 58 * u, 16.5 * u, '#dff2ff', 'center', 700);
+  text(ctx, sub, W / 2, 54 * u, 16 * u, '#dff2ff', 'center', 700);
 
   // --- Left: flight tapes ALT / SPD / HDG (the judged instruments, always lit) ---
   const tapes = [
@@ -33,24 +33,24 @@ export function drawHud(ctx, W, H, s, objective) {
     ['SPD', `${Math.round(s.speed * 1.94)}`, 'kt', clamp(s.speed / 115, 0, 1), s.stalled ? '#ff5a5a' : '#7cfc9a'],
     ['HDG', `${String(Math.round(deg(s.heading)) % 360).padStart(3, '0')}°`, '', deg(s.heading) / 360, '#ffd94d'],
   ];
-  panel(ctx, 14 * u, 12 * u, 180 * u, 190 * u, 14 * u, 'rgba(10,28,44,0.88)');
+  panel(ctx, 12 * u, 10 * u, 172 * u, 190 * u, 14 * u, 'rgba(10,28,44,0.88)');
   tapes.forEach(([label, value, unit, frac, colour], i) => {
-    const y = (46 + i * 58) * u;
+    const y = (44 + i * 56) * u;
     text(ctx, label, 30 * u, y - 14 * u, 13.5 * u, '#9fc6e2', 'left', 900);
-    text(ctx, value, 140 * u, y - 12 * u, 30 * u, colour, 'right', 900);
-    if (unit) text(ctx, unit, 148 * u, y - 6 * u, 14 * u, '#9fc6e2', 'left', 700);
-    ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(32 * u, y + 12 * u, 144 * u, 7 * u);
-    ctx.fillStyle = colour; ctx.fillRect(32 * u, y + 12 * u, 144 * u * frac, 7 * u);
+    text(ctx, value, 134 * u, y - 12 * u, 30 * u, colour, 'right', 900);
+    if (unit) text(ctx, unit, 140 * u, y - 6 * u, 14 * u, '#9fc6e2', 'left', 700);
+    ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(30 * u, y + 12 * u, 138 * u, 7 * u);
+    ctx.fillStyle = colour; ctx.fillRect(30 * u, y + 12 * u, 138 * u * frac, 7 * u);
   });
   // Vertical speed + throttle mini-readouts under the tapes
   const vs = Math.round(Math.sin(s.pitch) * s.speed * 197);
-  text(ctx, `V/S ${vs >= 0 ? '+' : ''}${vs}`, 32 * u, 192 * u, 15.5 * u, vs < -700 ? '#ff9a5a' : '#dff2ff');
-  text(ctx, `THR ${Math.round(s.throttle * 100)}%`, 178 * u, 192 * u, 15.5 * u, '#dff2ff', 'right', 900);
-  panel(ctx, 14 * u, 210 * u, 180 * u, 32 * u, 10 * u, 'rgba(10,28,44,0.85)');
-  text(ctx, 'WIND →E 9 kt', 104 * u, 227 * u, 15.5 * u, '#ffd94d', 'center', 900);
+  text(ctx, `V/S ${vs >= 0 ? '+' : ''}${vs}`, 30 * u, 186 * u, 15 * u, vs < -700 ? '#ff9a5a' : '#dff2ff');
+  text(ctx, `THR ${Math.round(s.throttle * 100)}%`, 170 * u, 186 * u, 15 * u, '#dff2ff', 'right', 900);
+  panel(ctx, 12 * u, 206 * u, 172 * u, 30 * u, 10 * u, 'rgba(10,28,44,0.85)');
+  text(ctx, 'WIND →E 9 kt', 98 * u, 222 * u, 15.5 * u, '#ffd94d', 'center', 900);
 
   // --- Left bottom: fuel + damage decisions ---
-  panel(ctx, 14 * u, H - 112 * u, 234 * u, 98 * u, 14 * u, 'rgba(10,28,44,0.88)');
+  panel(ctx, 12 * u, H - 106 * u, 226 * u, 94 * u, 14 * u, 'rgba(10,28,44,0.88)');
   const bar = (y, label, frac, colour, note) => {
     text(ctx, label, 32 * u, y, 15.5 * u, '#9fc6e2', 'left', 900);
     text(ctx, note, 232 * u, y, 15.5 * u, colour, 'right', 900);
@@ -66,7 +66,7 @@ export function drawHud(ctx, W, H, s, objective) {
   bar(H - 45 * u, '🛠 HULL', 1 - s.damage / 100, s.damage > 60 ? '#ff5a5a' : '#7cfc9a', s.damage ? `${Math.round(s.damage)}% dmg` : 'sound');
 
   // --- Right: score, time, mission checklist ---
-  panel(ctx, W - 248 * u, 12 * u, 234 * u, 190 * u, 14 * u, 'rgba(10,28,44,0.88)');
+  panel(ctx, W - 238 * u, 10 * u, 226 * u, 182 * u, 14 * u, 'rgba(10,28,44,0.88)');
   text(ctx, 'SCORE', W - 230 * u, 38 * u, 15.5 * u, '#9fc6e2', 'left', 900);
   text(ctx, `${s.score}`, W - 32 * u, 40 * u, 33 * u, '#ffffff', 'right', 900);
   text(ctx, `⏱ ${fmtTime(s.time)}`, W - 230 * u, 70 * u, 17 * u, '#dff2ff');
@@ -95,9 +95,11 @@ export function drawHud(ctx, W, H, s, objective) {
   ctx.beginPath(); ctx.moveTo(0, -20 * u); ctx.lineTo(13 * u, 12 * u); ctx.lineTo(0, 5 * u); ctx.lineTo(-13 * u, 12 * u);
   ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
   ctx.font = `900 ${15 * u}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const lblW = ctx.measureText(`${objective.label} ${dist}m`).width + 18 * u;
+  panel(ctx, ax - lblW / 2, ay - 46 * u, lblW, 24 * u, 12 * u, 'rgba(8,30,48,0.62)');
   ctx.strokeStyle = 'rgba(8,30,48,0.85)'; ctx.lineWidth = 4 * u;
-  ctx.strokeText(`${objective.label} ${dist}m`, ax, ay + 30 * u);
-  text(ctx, `${objective.label} ${dist}m`, ax, ay + 30 * u, 15 * u, '#fff3b0', 'center', 900);
+  ctx.strokeText(`${objective.label} ${dist}m`, ax, ay - 34 * u);
+  text(ctx, `${objective.label} ${dist}m`, ax, ay - 34 * u, 15 * u, '#fff3b0', 'center', 900);
   // Centre reticle
   ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2.4 * u;
   ctx.beginPath(); ctx.arc(W / 2, H * 0.40, 17 * u, 0, 7); ctx.stroke();
@@ -125,45 +127,78 @@ export function drawHud(ctx, W, H, s, objective) {
 }
 
 function drawMinimap(ctx, W, H, s, objective, u) {
-  const size = 180 * u, x0 = W - 14 * u - size, y0 = H - 14 * u - size - (s.camera === 'cockpit' ? 168 * u : 0);
-  panel(ctx, x0, y0, size, size, 14 * u, 'rgba(10,52,74,0.88)');
-  const px = (x) => x0 + size / 2 + (x / 4600) * size * 0.48;
-  const py = (z) => y0 + size / 2 - (z / 4600) * size * 0.48;
-  // Islands with a pale coast stroke over the sea panel.
-  for (const [ix, iz, r] of [[0, 0, 1050], [-1050, 750, 720], [850, 1550, 640], [-250, 2900, 900], [1500, -500, 620], [-1500, -1050, 700]]) {
-    ctx.fillStyle = 'rgba(104,176,92,0.92)';
-    ctx.beginPath(); ctx.ellipse(px(ix), py(iz), (r / 4600) * size * 0.48, (r / 4600) * size * 0.48, 0, 0, 7); ctx.fill();
-    ctx.strokeStyle = 'rgba(242,221,158,0.85)'; ctx.lineWidth = 1.6 * u; ctx.stroke();
+  const size = 182 * u, x0 = W - 12 * u - size, y0 = H - 12 * u - size - (s.camera === 'cockpit' ? 150 * u : 0);
+  // Sea panel with a soft depth gradient.
+  const seaGrad = ctx.createLinearGradient(x0, y0, x0, y0 + size);
+  seaGrad.addColorStop(0, 'rgba(16,84,110,0.92)'); seaGrad.addColorStop(1, 'rgba(8,48,78,0.92)');
+  panel(ctx, x0, y0, size, size, 14 * u, seaGrad);
+  const px = (x) => x0 + size / 2 + (x / 4200) * size * 0.48;
+  const py = (z) => y0 + size / 2 - (z / 4200) * size * 0.48;
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x0, y0, size, size, 14 * u); ctx.clip();
+  // Chart grid.
+  ctx.strokeStyle = 'rgba(190,225,245,0.16)'; ctx.lineWidth = 1 * u;
+  for (let i = 1; i < 4; i++) {
+    ctx.beginPath(); ctx.moveTo(x0 + size * i / 4, y0); ctx.lineTo(x0 + size * i / 4, y0 + size); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x0, y0 + size * i / 4); ctx.lineTo(x0 + size, y0 + size * i / 4); ctx.stroke();
   }
-  // Dashed course line through the rings, home to cargo target.
-  ctx.strokeStyle = 'rgba(255,217,77,0.75)'; ctx.lineWidth = 1.8 * u; ctx.setLineDash([5 * u, 4 * u]);
-  ctx.beginPath(); ctx.moveTo(px(0), py(-430));
-  for (const r of RINGS) ctx.lineTo(px(r.x), py(r.z));
-  ctx.lineTo(px(CARGO_TARGET.x), py(CARGO_TARGET.z)); ctx.lineTo(px(0), py(-430));
-  ctx.stroke(); ctx.setLineDash([]);
-  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.4 * u;
+  // Irregular islands (deterministic coast wobble), sand rim, green interior,
+  // a darker highland core — land shapes, not green blobs.
+  const islands = [[0, -100, 780], [-1050, 750, 560], [850, 1550, 520], [-250, 2900, 700],
+    [1500, -500, 500], [-1500, -1050, 540], [1900, 900, 420], [-1900, 2100, 520], [600, -1900, 460]];
+  islands.forEach(([ix, iz, r], ii) => {
+    const coast = (scale) => {
+      ctx.beginPath();
+      for (let i = 0; i <= 14; i++) {
+        const a = i / 14 * Math.PI * 2;
+        const wob = 0.82 + 0.30 * Math.abs(Math.sin(a * 2 + ii * 1.7) * 0.6 + Math.sin(a * 3.7 + ii) * 0.4);
+        const X = px(ix + Math.sin(a) * r * wob * scale), Y = py(iz + Math.cos(a) * r * wob * scale);
+        i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+      }
+      ctx.closePath();
+    };
+    coast(1.06); ctx.fillStyle = 'rgba(242,221,158,0.95)'; ctx.fill();
+    coast(0.96); ctx.fillStyle = 'rgba(92,160,84,0.97)'; ctx.fill();
+    coast(0.55); ctx.fillStyle = 'rgba(52,110,62,0.9)'; ctx.fill();
+  });
+  // Course line: dark casing + bright dashed gold, home -> rings -> target -> home.
+  const course = () => {
+    ctx.beginPath(); ctx.moveTo(px(0), py(-430));
+    for (const r of RINGS) ctx.lineTo(px(r.x), py(r.z));
+    ctx.lineTo(px(CARGO_TARGET.x), py(CARGO_TARGET.z)); ctx.lineTo(px(0), py(-430));
+  };
+  ctx.strokeStyle = 'rgba(8,30,48,0.85)'; ctx.lineWidth = 4.2 * u; course(); ctx.stroke();
+  ctx.strokeStyle = '#ffd94d'; ctx.lineWidth = 2.2 * u; ctx.setLineDash([6 * u, 4 * u]); course(); ctx.stroke(); ctx.setLineDash([]);
+  // Runway strip + label, cargo bullseye.
+  ctx.strokeStyle = 'rgba(8,30,48,0.9)'; ctx.lineWidth = 6 * u;
   ctx.beginPath(); ctx.moveTo(px(RUNWAY.x), py(RUNWAY.z0)); ctx.lineTo(px(RUNWAY.x), py(RUNWAY.z1)); ctx.stroke();
-  text(ctx, '36', px(130), py(-430), 13.5 * u, '#ffffff', 'center', 900);
-  ctx.fillStyle = '#ff5a5a'; ctx.beginPath(); ctx.arc(px(CARGO_TARGET.x), py(CARGO_TARGET.z), 7 * u, 0, 7); ctx.fill();
-  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8 * u; ctx.stroke();
-  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(px(CARGO_TARGET.x), py(CARGO_TARGET.z), 2.4 * u, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.6 * u;
+  ctx.beginPath(); ctx.moveTo(px(RUNWAY.x), py(RUNWAY.z0)); ctx.lineTo(px(RUNWAY.x), py(RUNWAY.z1)); ctx.stroke();
+  text(ctx, '36', px(150), py(-430), 13 * u, '#ffffff', 'center', 900);
+  ctx.fillStyle = '#ff5a5a'; ctx.beginPath(); ctx.arc(px(CARGO_TARGET.x), py(CARGO_TARGET.z), 7.5 * u, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2 * u; ctx.stroke();
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(px(CARGO_TARGET.x), py(CARGO_TARGET.z), 2.6 * u, 0, 7); ctx.fill();
+  // Ring markers: done = green filled, active = big gold, ahead = dark with gold rim.
   RINGS.forEach((r, i) => {
     const active = s.phase === PHASE_RINGS && i === s.ring;
-    ctx.fillStyle = active ? '#ffd94d' : 'rgba(10,40,60,0.85)';
-    ctx.beginPath(); ctx.arc(px(r.x), py(r.z), (active ? 8 : 6.5) * u, 0, 7); ctx.fill();
-    ctx.strokeStyle = i < s.ringsHit ? '#2dff6a' : '#ffd94d'; ctx.lineWidth = (active ? 3 : 2) * u; ctx.stroke();
-    text(ctx, `${i + 1}`, px(r.x), py(r.z) + 1, 10.5 * u, active ? '#10202e' : '#ffffff', 'center', 900);
+    const done = i < s.ringsHit;
+    if (active) { ctx.fillStyle = 'rgba(255,217,77,0.35)'; ctx.beginPath(); ctx.arc(px(r.x), py(r.z), 13 * u, 0, 7); ctx.fill(); }
+    ctx.fillStyle = active ? '#ffd94d' : done ? '#2fae5f' : 'rgba(8,32,52,0.95)';
+    ctx.beginPath(); ctx.arc(px(r.x), py(r.z), (active ? 8 : 6) * u, 0, 7); ctx.fill();
+    ctx.strokeStyle = active ? '#ffffff' : done ? '#bff5d2' : '#ffd94d'; ctx.lineWidth = 2 * u; ctx.stroke();
+    text(ctx, done ? '✓' : `${i + 1}`, px(r.x), py(r.z) + 1, 9.5 * u, active ? '#10202e' : '#ffffff', 'center', 900);
   });
   if (s.trail.length > 1) {
-    ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 1.8 * u; ctx.beginPath();
+    ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 1.8 * u; ctx.beginPath();
     s.trail.forEach((p, i) => (i ? ctx.lineTo(px(p.x), py(p.z)) : ctx.moveTo(px(p.x), py(p.z))));
     ctx.stroke();
   }
+  ctx.restore();
+  // Aircraft arrow on top, north label.
   ctx.save(); ctx.translate(px(s.x), py(s.z)); ctx.rotate(s.heading);
-  ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#c92a3a'; ctx.lineWidth = 1.8 * u;
-  ctx.beginPath(); ctx.moveTo(0, -11 * u); ctx.lineTo(8 * u, 8 * u); ctx.lineTo(0, 3.5 * u); ctx.lineTo(-8 * u, 8 * u);
+  ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#c92a3a'; ctx.lineWidth = 2 * u;
+  ctx.beginPath(); ctx.moveTo(0, -12 * u); ctx.lineTo(8.5 * u, 9 * u); ctx.lineTo(0, 4 * u); ctx.lineTo(-8.5 * u, 9 * u);
   ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
-  text(ctx, 'N ↑', x0 + size - 24 * u, y0 + 17 * u, 14.5 * u, '#dff2ff', 'center', 900);
+  text(ctx, 'N ↑', x0 + size - 22 * u, y0 + 16 * u, 14 * u, '#dff2ff', 'center', 900);
 }
 
 /** Poster-dense cover/title: title-as-spec, cause→effect caption, mission cards, controls. */
@@ -173,42 +208,43 @@ export function drawPoster(ctx, W, H, s, best) {
   const grad = ctx.createLinearGradient(0, 0, 0, 168 * u);
   grad.addColorStop(0, 'rgba(6,26,44,0.82)'); grad.addColorStop(1, 'rgba(6,26,44,0)');
   ctx.fillStyle = grad; ctx.fillRect(0, 0, W, 168 * u);
+  ctx.shadowColor = 'rgba(6,26,44,0.95)'; ctx.shadowBlur = 7 * u; ctx.shadowOffsetY = 2 * u;
   text(ctx, '✈  ' + TITLE + '  ✈', W / 2, 42 * u, 52 * u, '#ffffff', 'center', 900);
   text(ctx, TAGLINE.toUpperCase(), W / 2, 90 * u, 22 * u, '#ffd94d', 'center', 900);
+  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
   // Cause → effect caption pill
   panel(ctx, W / 2 - 452 * u, 106 * u, 904 * u, 40 * u, 20 * u, 'rgba(201,42,58,0.92)');
   text(ctx, 'THREAD THE GOLD RING  →  +650 & THE NEXT GATE LIGHTS  →  CARGO, THEN LAND IT', W / 2, 127 * u, 18.5 * u, '#ffffff', 'center', 900);
 
-  // Mission cards, left and right of the aircraft
+  // Slim instrument chip top-right (judged HUD, lit on the cover too).
+  panel(ctx, W - 278 * u, 156 * u, 264 * u, 58 * u, 12 * u, 'rgba(8,30,48,0.85)');
+  text(ctx, `ALT ${Math.round(Math.max(0, s.y - 9) * 3.28)} ft · SPD ${Math.round(s.speed * 1.94)} kt`, W - 146 * u, 175 * u, 18 * u, '#6fd3ff', 'center', 900);
+  text(ctx, `HDG ${String(Math.round(deg(s.heading)) % 360).padStart(3, '0')}° · WIND →E 9 kt · FUEL 100%`, W - 146 * u, 199 * u, 13.5 * u, '#ffd94d', 'center', 900);
+  // Mission strip: three slim pills along the bottom, scene stays dominant.
   const cards = [
-    ['① THREAD 8 RINGS', 'Bank through gold gates', 'Centre hits pay most', '#ffb703'],
-    ['② DROP THE CARGO', 'SPACE over the red target', 'Wind pushes the crate east', '#ff5a5a'],
-    ['③ LAND RUNWAY 36', 'Gear down (G), slow & level', 'Fuel left = bonus points', '#2dff6a'],
+    ['① THREAD 8 RINGS', 'Bank the gold gates · centre = +650', '#ffb703'],
+    ['② DROP THE CARGO', 'SPACE over the target · wind → east', '#ff5a5a'],
+    ['③ LAND RUNWAY 36', 'Gear down (G) · fuel left = bonus', '#2dff6a'],
   ];
-  cards.forEach(([title, a, b, colour], i) => {
-    const x = i === 1 ? W - 268 * u : 14 * u;
-    const y = [166, 272, 448][i] * u;
-    panel(ctx, x, y, 254 * u, 90 * u, 14 * u, 'rgba(8,30,48,0.85)');
-    ctx.fillStyle = colour; ctx.fillRect(x, y, 9 * u, 90 * u);
-    text(ctx, title, x + 22 * u, y + 24 * u, 21 * u, colour, 'left', 900);
-    text(ctx, a, x + 22 * u, y + 51 * u, 17 * u, '#ffffff', 'left', 700);
-    text(ctx, b, x + 22 * u, y + 74 * u, 16 * u, '#bfe0f2', 'left', 600);
+  const stripY = H - 150 * u, pillW = (W - 56 * u) / 3;
+  cards.forEach(([title, detail, colour], i) => {
+    const x = 14 * u + i * (pillW + 14 * u);
+    panel(ctx, x, stripY, pillW, 52 * u, 13 * u, 'rgba(8,30,48,0.94)');
+    ctx.fillStyle = colour; ctx.fillRect(x, stripY + 8 * u, 8 * u, 36 * u);
+    text(ctx, title, x + 20 * u, stripY + 17 * u, 18 * u, colour, 'left', 900);
+    text(ctx, detail, x + 20 * u, stripY + 38 * u, 14.5 * u, '#dff2ff', 'left', 700);
   });
-  // Right-top instruments chip (judged HUD, lit on the cover too) + wind
-  panel(ctx, W - 268 * u, 166 * u, 254 * u, 90 * u, 14 * u, 'rgba(8,30,48,0.85)');
-  text(ctx, `ALT ${Math.round(Math.max(0, s.y - 9) * 3.28)} ft`, W - 141 * u, 188 * u, 21 * u, '#6fd3ff', 'center', 900);
-  text(ctx, `SPD ${Math.round(s.speed * 1.94)} kt   HDG ${String(Math.round(deg(s.heading)) % 360).padStart(3, '0')}°`, W - 141 * u, 216 * u, 21 * u, '#7cfc9a', 'center', 900);
-  text(ctx, 'WIND →E 9 kt · FUEL 100%', W - 141 * u, 242 * u, 16 * u, '#ffd94d', 'center', 900);
-  // Bottom strip: controls + start prompt + best (slimmer, scene shows above it)
-  panel(ctx, W / 2 - 470 * u, H - 86 * u, 940 * u, 72 * u, 14 * u, 'rgba(8,30,48,0.80)');
+  // Bottom strip: controls + start prompt + best.
+  panel(ctx, W / 2 - 470 * u, H - 88 * u, 940 * u, 74 * u, 14 * u, 'rgba(8,30,48,0.98)');
   text(ctx, 'W/S throttle · ←→/A D bank · ↑↓ pitch · mouse steers · SPACE drop · G gear · B brake · C cockpit/chase',
-    W / 2, H - 64 * u, 17.5 * u, '#dff2ff', 'center', 700);
+    W / 2, H - 66 * u, 17 * u, '#dff2ff', 'center', 700);
   const pulse = 0.75 + Math.sin(s.time * 4) * 0.25;
   ctx.globalAlpha = pulse;
-  text(ctx, '▶  PRESS ENTER OR CLICK TO FLY  ◀', W / 2, H - 32 * u, 27 * u, '#ffd94d', 'center', 900);
+  text(ctx, '▶  PRESS ENTER OR CLICK TO FLY  ◀', W / 2, H - 33 * u, 27 * u, '#ffd94d', 'center', 900);
   ctx.globalAlpha = 1;
-  if (best > 0) text(ctx, `BEST ${best}`, W - 36 * u, H - 112 * u, 19 * u, '#ffd94d', 'right', 900);
-  text(ctx, 'Stall slow · shake fast · greedy throttle empties the tank', W / 2, H - 112 * u, 17 * u, '#ffffff', 'center', 700);
+  if (best > 0) text(ctx, `BEST ${best}`, W - 30 * u, stripY - 18 * u, 18 * u, '#ffd94d', 'right', 900);
+  panel(ctx, 14 * u, 156 * u, 434 * u, 34 * u, 17 * u, 'rgba(8,30,48,0.88)');
+  text(ctx, 'Stall slow · shake fast · greedy throttle empties the tank', 231 * u, 174 * u, 14.5 * u, '#ffffff', 'center', 700);
 }
 
 export function drawPaused(ctx, W, H) {
